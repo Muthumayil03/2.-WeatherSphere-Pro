@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeatherSphere Pro | Global Weather</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="shell">
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">☀</div>
+        <div>
+            <strong>WeatherSphere Pro</strong>
+            <small>GLOBAL WEATHER INTELLIGENCE</small>
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <span>Live Weather Dashboard</span>
+        <button class="icon-btn" id="themeBtn">☾</button>
+    </div>
+</header>
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">YOUR WORLD. YOUR WEATHER.</p>
+        <h1>Explore weather <span>everywhere.</span></h1>
+        <p class="sub">Discover global weather conditions, compare cities and explore detailed forecasts.</p>
+    </div>
+
+    <div class="search-panel">
+        <label for="cityInput">Search any city worldwide</label>
+        <div class="search-row">
+            <input id="cityInput" placeholder="Enter city name..." autocomplete="off">
+            <button id="searchBtn">Search</button>
+        </div>
+
+        <p id="status">Loading weather...</p>
+
+        <div class="quick-row">
+            Quick:
+            <button class="quick" data-city="London">London</button>
+            <button class="quick" data-city="Tokyo">Tokyo</button>
+            <button class="quick" data-city="New York">New York</button>
+        </div>
+    </div>
+</section>
+
+<div class="location-line">
+    <div>
+        <h2 id="placeName">Chennai</h2>
+        <p id="updated">Loading...</p>
+    </div>
+    <button class="secondary" id="favBtn">☆ Save favourite</button>
+</div>
+
+<main>
+
+<div class="dashboard-grid">
+
+<section class="card">
+    <div class="card-head">
+        CURRENT WEATHER
+        <span class="live-dot">● LIVE DATA</span>
+    </div>
+
+    <div class="current-main">
+        <div>
+            <div class="temperature"><span id="temperature">--</span><sup>°C</sup></div>
+            <p id="condition">Loading...</p>
+            <p class="muted">Feels like <span id="feels">--</span>°C</p>
+        </div>
+
+        <div class="weather-symbol" id="weatherSymbol">🌤️</div>
+    </div>
+
+    <p class="muted" id="dayLabel">--</p>
+
+    <div class="divider"></div>
+
+    <div class="metric-grid">
+        <div class="metric"><span>Humidity</span><strong id="humidity">--</strong></div>
+        <div class="metric"><span>Wind speed</span><strong id="wind">--</strong></div>
+        <div class="metric"><span>Pressure</span><strong id="pressure">--</strong></div>
+        <div class="metric"><span>Rain chance</span><strong id="rain">--</strong></div>
+        <div class="metric"><span>Visibility</span><strong id="visibility">--</strong></div>
+        <div class="metric"><span>Cloud cover</span><strong id="cloud">--</strong></div>
+        <div class="metric"><span>Wind direction</span><strong id="windDirection">--</strong></div>
+        <div class="metric"><span>Wind gusts</span><strong id="windGusts">--</strong></div>
+        <div class="metric"><span>UV index</span><strong id="uv">--</strong></div>
+    </div>
+</section>
+
+<section class="card air-card">
+    <div class="card-head">AIR QUALITY MONITOR</div>
+    <div class="aqi-number" id="aqi">--</div>
+    <h3 id="aqiLabel">Checking air quality...</h3>
+    <p class="muted">US Air Quality Index</p>
+
+    <div class="air-stats">
+        <div><span>PM2.5</span><strong id="pm25">--</strong></div>
+        <div><span>PM10</span><strong id="pm10">--</strong></div>
+    </div>
+    <p class="tiny">Air quality data depends on provider availability.</p>
+</section>
+
+</div>
+
+<section class="card">
+    <div class="section-heading">
+        <h3>24-Hour Forecast</h3>
+        <span class="muted">Temperature trend</span>
+    </div>
+    <div class="chart-wrap"><canvas id="hourlyChart"></canvas></div>
+</section>
+
+<section class="card">
+    <div class="section-heading">
+        <h3>7-Day Forecast</h3>
+        <span class="muted">Upcoming weather</span>
+    </div>
+    <div class="daily-grid" id="dailyForecast"></div>
+</section>
+
+<div class="bottom-grid">
+
+<section class="card">
+    <div class="section-heading"><h3>Weather Explorer Map</h3></div>
+    <div id="map"></div>
+</section>
+
+<section class="card details-card">
+    <h3>Daily Weather Details</h3>
+
+    <div class="sun-row"><span>Sunrise</span><strong id="sunrise">--</strong></div>
+    <div class="sun-row"><span>Sunset</span><strong id="sunset">--</strong></div>
+    <div class="sun-row"><span>Maximum UV</span><strong id="maxUv">--</strong></div>
+    <div class="sun-row"><span>Maximum rain chance</span><strong id="maxRain">--</strong></div>
+</section>
+
+</div>
+
+<section class="card">
+    <div class="section-heading"><h3>Smart Weather Assistant</h3></div>
+    <p id="weatherTip" class="muted">Weather insights will appear here.</p>
+    <div id="advisories"></div>
+    <p class="tiny" id="advisoryNotice"></p>
+</section>
+
+<section class="card">
+    <div class="section-heading"><h3>Compare Cities</h3></div>
+    <p class="muted">Compare weather in up to five cities.</p>
+
+    <div class="search-row">
+        <input id="compareInput" placeholder="Chennai, London, Tokyo">
+        <button id="compareBtn">Compare</button>
+    </div>
+
+    <div id="compareResults"></div>
+</section>
+
+<section class="card">
+    <div class="section-heading"><h3>Favourite Cities</h3></div>
+    <div id="favourites" class="favourites-list">
+        <span class="muted">No saved cities yet.</span>
+    </div>
+</section>
+
+<section class="card">
+    <div class="section-heading">
+        <h3>Recent Searches</h3>
+        <button id="clearHistory" class="secondary">Clear history</button>
+    </div>
+    <div id="recentSearches"></div>
+</section>
+
+<section class="card">
+    <div class="section-heading"><h3>Personal Preferences</h3></div>
+
+    <div class="metric-grid">
+        <div class="metric">
+            <span>Temperature unit</span>
+            <select id="unitSelect">
+                <option value="celsius">Celsius (°C)</option>
+                <option value="fahrenheit">Fahrenheit (°F)</option>
+            </select>
+        </div>
+
+        <div class="metric">
+            <span>Dashboard theme</span>
+            <select id="themeSelect">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="secondary" id="saveSettings">Save preferences</button>
+    <p id="settingsStatus" class="muted"></p>
+</section>
+
+</main>
+
+<footer>
+    WeatherSphere Pro | Powered by Open-Meteo and OpenStreetMap.
+    Weather insights are informational, not official emergency alerts.
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
